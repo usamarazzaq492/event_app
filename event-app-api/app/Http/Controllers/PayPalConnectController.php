@@ -57,7 +57,7 @@ class PayPalConnectController extends Controller
         $oauthUrl = $oauthBaseUrl . '?' . http_build_query([
             'client_id' => $clientId,
             'response_type' => 'code',
-            'scope' => 'openid email',
+            'scope' => env('PAYPAL_OAUTH_SCOPE', 'openid'),
             'state' => $state,
             'redirect_uri' => $redirectUri,
         ], '', '&', PHP_QUERY_RFC3986);
