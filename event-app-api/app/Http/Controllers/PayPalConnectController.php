@@ -49,18 +49,15 @@ class PayPalConnectController extends Controller
             return redirect()->back()->with('error', 'PayPal Client ID is not configured.');
         }
 
-        // PayPal Identity/Partner onboarding URL
-        // In a real integration, you would call the Partner Referrals API to generate an Action URL.
-        // For a generic OAuth-like approach to just get consent:
+        // PayPal OpenID Connect Authorize URL
         $oauthBaseUrl = $environment === 'production'
-            ? 'https://www.paypal.com/connect'
-            : 'https://www.sandbox.paypal.com/connect';
+            ? 'https://www.paypal.com/signin/authorize'
+            : 'https://www.sandbox.paypal.com/signin/authorize';
 
         $oauthUrl = $oauthBaseUrl . '?' . http_build_query([
-            'flowEntry' => 'static',
             'client_id' => $clientId,
             'response_type' => 'code',
-            'scope' => 'openid profile email',
+            'scope' => 'openid email',
             'state' => $state,
             'redirect_uri' => $redirectUri,
         ], '', '&', PHP_QUERY_RFC3986);
@@ -124,13 +121,13 @@ class PayPalConnectController extends Controller
 
             // Get user info to get merchant details/email
             $userInfoUrl = $environment === 'production'
-                ? 'https://api-m.paypal.com/v1/identity/oauth2/userinfo'
-                : 'https://api-m.sandbox.paypal.com/v1/identity/oauth2/userinfo';
+                ? 'https://api-m.paypal.com/v1/identity/oauth2/userinfo?schema=paypalv1.1'
+                : 'https://api-m.sandbox.paypal.com/v1/identity/oauth2/userinfo?schema=paypalv1.1';
 
             $userResponse = Http::withHeaders(['Authorization' => 'Bearer ' . $accessToken])->get($userInfoUrl);
             $userInfo = $userResponse->json();
-            $paypalEmail = $userInfo['emails'][0]['value'] ?? null;
-            $paypalMerchantId = $userInfo['payer_id'] ?? null;
+            $paypalEmail = $userInfo['email'] ?? $userInfo['emails'][0]['value'] ?? null;
+            $paypalMerchantId = $userInfo['payer_id'] ?? $userInfo['user_id'] ?? null;
 
             DB::table('organizer_paypal_accounts')->updateOrInsert(
                 ['organizerId' => $organizerId],
