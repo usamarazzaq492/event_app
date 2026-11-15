@@ -63,7 +63,7 @@ class PayPalConnectController extends Controller
             'scope' => 'openid profile email',
             'state' => $state,
             'redirect_uri' => $redirectUri,
-        ]);
+        ], '', '&', PHP_QUERY_RFC3986);
 
         if ($request->expectsJson()) {
             return response()->json([
