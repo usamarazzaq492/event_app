@@ -66,7 +66,7 @@ $headers = "MIME-Version: 1.0\r\n";
 $headers .= "Content-type: text/html; charset=iso-8859-1\r\n";
 
 // You can omit the -f parameter if not working properly
-$mailSent = mail($to, $subject, $message, $headers);
+$mailSent = sendMail($to, $subject, $message, $headers);
 
     if ($mailSent) {
         return response()->json([
@@ -126,7 +126,7 @@ $mailSent = mail($to, $subject, $message, $headers);
         $headers = "MIME-Version: 1.0\r\n";
         $headers .= "Content-type: text/html; charset=iso-8859-1\r\n";
 
-        $mailSent = mail($to, $subject, $message, $headers);
+        $mailSent = sendMail($to, $subject, $message, $headers);
 
         if ($mailSent) {
             return response()->json([
@@ -183,6 +183,24 @@ $mailSent = mail($to, $subject, $message, $headers);
         }
         if (!$user->password || !Hash::check($request->password, $user->password)) {
             return response()->json(['message' => 'Invalid credentials'], 401);
+        }
+
+        if ((int) $user->emailVerified !== 1) {
+            // Send a fresh code so the user can finish verification
+            $user->verificationCode = rand(1000, 9999);
+            $user->save();
+            sendMail(
+                $user->email,
+                'Email Verification - EventGo',
+                '<html><body style="font-family: Arial, sans-serif;"><h2>Email Verification</h2><p>Your verification code is:</p><p style="font-size:22px;font-weight:bold;">'
+                    . htmlspecialchars($user->verificationCode) . '</p></body></html>'
+            );
+
+            return response()->json([
+                'message' => 'Please verify your email. A new verification code has been sent.',
+                'requires_verification' => true,
+                'email' => $user->email,
+            ], 403);
         }
 
         $tokenResult = $user->createToken('auth_token');
@@ -245,7 +263,7 @@ $mailSent = mail($to, $subject, $message, $headers);
     $headers .= "Content-type: text/html; charset=iso-8859-1\r\n";
 
     // Send the email
-    $mailSent = mail($to, $subject, $message, $headers);
+    $mailSent = sendMail($to, $subject, $message, $headers);
 
     // Optional check if email failed
     if (!$mailSent) {
