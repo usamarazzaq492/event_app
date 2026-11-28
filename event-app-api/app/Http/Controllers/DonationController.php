@@ -117,7 +117,19 @@ class DonationController extends Controller
                 'promotionStartDate',
                 'promotionEndDate',
                 'promotionPackage'
-            ]);
+            ])
+            ->map(function ($event) {
+                $effectiveEndDate = !empty($event->endDate) ? $event->endDate : $event->startDate;
+                if (!empty($effectiveEndDate) && strlen(trim($effectiveEndDate)) === 10) {
+                    $endTime = !empty($event->endTime) ? (strlen(trim($event->endTime)) === 5 ? trim($event->endTime) . ':00' : trim($event->endTime)) : '23:59:59';
+                    $event->endDate = trim($effectiveEndDate) . ' ' . $endTime;
+                }
+                if (!empty($event->startDate) && strlen(trim($event->startDate)) === 10 && !empty($event->startTime)) {
+                    $startTime = strlen(trim($event->startTime)) === 5 ? trim($event->startTime) . ':00' : trim($event->startTime);
+                    $event->startDate = trim($event->startDate) . ' ' . $startTime;
+                }
+                return $event;
+            });
 
         return response()->json($boostedEvents);
     }

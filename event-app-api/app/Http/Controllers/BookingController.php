@@ -428,7 +428,7 @@ class BookingController extends Controller
 
     public function getBookingHistory(Request $request)
 {
-    return DB::table('booking')
+    $bookings = DB::table('booking')
         ->join('events', 'booking.eventId', '=', 'events.eventId')
         ->leftJoin('tickets', 'booking.bookingId', '=', 'tickets.bookingId')
         ->where('booking.userId', $request->user()->userId)
@@ -454,6 +454,23 @@ class BookingController extends Controller
             DB::raw("CONCAT('" . url('/tickets') . "/', tickets.ticketNumber, '/download') as download_url")
         ])
         ->orderBy('booking.bookingDate', 'desc')
-        ->get(); // 🔄 replace paginate with get()
+        ->get()
+        ->map(function ($item) {
+            $effectiveEndDate = !empty($item->endDate) ? $item->endDate : $item->startDate;
+            if (!empty($effectiveEndDate) && strlen(trim($effectiveEndDate)) === 10) {
+                $endTime = !empty($item->endTime) ? (strlen(trim($item->endTime)) === 5 ? trim($item->endTime) . ':00' : trim($item->endTime)) : '23:59:59';
+                $item->endDate = trim($effectiveEndDate) . ' ' . $endTime;
+            }
+            if (!empty($item->startDate) && strlen(trim($item->startDate)) === 10 && !empty($item->startTime)) {
+                $startTime = strlen(trim($item->startTime)) === 5 ? trim($item->startTime) . ':00' : trim($item->startTime);
+                $item->startDate = trim($item->startDate) . ' ' . $startTime;
+            }
+            return $item;
+        });
+
+    return response()->json([
+        'success' => true,
+        'data' => $bookings
+    ]); // 🔄 replace paginate with get()
 }
 }

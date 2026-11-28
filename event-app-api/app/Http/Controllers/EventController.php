@@ -15,6 +15,46 @@ use App\Models\EventTicketTier;
 
 class EventController extends Controller
 {
+    /**
+     * Helper to format an event's endDate and startDate to full ISO 8601 strings
+     * so mobile apps parse the true event end timestamp instead of midnight.
+     */
+    private function formatEventDates($event)
+    {
+        $isObject = is_object($event);
+        $startDate = $isObject ? ($event->startDate ?? null) : ($event['startDate'] ?? null);
+        $endDate = $isObject ? ($event->endDate ?? null) : ($event['endDate'] ?? null);
+        $startTime = $isObject ? ($event->startTime ?? null) : ($event['startTime'] ?? null);
+        $endTime = $isObject ? ($event->endTime ?? null) : ($event['endTime'] ?? null);
+
+        // Fallback end date to start date if empty
+        $effectiveEndDate = !empty($endDate) ? $endDate : $startDate;
+
+        // If endDate is just 'YYYY-MM-DD', combine with endTime (or end of day 23:59:59)
+        if (!empty($effectiveEndDate) && strlen(trim($effectiveEndDate)) === 10) {
+            $formattedEndTime = !empty($endTime) ? (strlen(trim($endTime)) === 5 ? trim($endTime) . ':00' : trim($endTime)) : '23:59:59';
+            $fullEndString = trim($effectiveEndDate) . ' ' . $formattedEndTime;
+            if ($isObject) {
+                $event->endDate = $fullEndString;
+            } else {
+                $event['endDate'] = $fullEndString;
+            }
+        }
+
+        // Also ensure startDate has start time if it was just 'YYYY-MM-DD'
+        if (!empty($startDate) && strlen(trim($startDate)) === 10 && !empty($startTime)) {
+            $formattedStartTime = strlen(trim($startTime)) === 5 ? trim($startTime) . ':00' : trim($startTime);
+            $fullStartString = trim($startDate) . ' ' . $formattedStartTime;
+            if ($isObject) {
+                $event->startDate = $fullStartString;
+            } else {
+                $event['startDate'] = $fullStartString;
+            }
+        }
+
+        return $event;
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -162,7 +202,7 @@ class EventController extends Controller
                     $event->isPromoted = 0;
                 }
             }
-            return $event;
+            return $this->formatEventDates($event);
         });
 
         return response()->json([
@@ -187,7 +227,10 @@ class EventController extends Controller
         $events = DB::table('events')
             ->where('userId', $userId)
             ->where('isActive', 1)
-            ->get();
+            ->get()
+            ->map(function ($event) {
+                return $this->formatEventDates($event);
+            });
 
         return response()->json($events);
     }
@@ -287,7 +330,7 @@ class EventController extends Controller
                         $event->isPromoted = 0;
                     }
                 }
-                return $event;
+                return $this->formatEventDates($event);
             });
 
             // Debug logging
@@ -352,7 +395,7 @@ class EventController extends Controller
         ->exists();
 
     // Convert event object to array
-    $eventArray = (array) $event;
+    $eventArray = (array) $this->formatEventDates($event);
     $eventArray['isBooked'] = $isBooked;
     $eventArray['isOrganizer'] = $isOrganizer;
     $eventArray['hasLiveStreamAccess'] = $hasLiveStreamAccess;
