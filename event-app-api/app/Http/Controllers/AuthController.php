@@ -314,6 +314,7 @@ $mailSent = sendMail($to, $subject, $message, $headers);
         $user = User::where('email', $request->email)->first();
         $user->password = Hash::make($request->password);
         $user->save();
+        $user->tokens()->delete();
 
         return response()->json(['message' => 'Password reset successful.']);
     }

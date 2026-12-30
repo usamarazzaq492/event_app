@@ -16,16 +16,16 @@ use App\Http\Controllers\TicketTierController;
 
 Route::prefix('v1')->group(function () {
     // 🔐 Auth
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/auth/apple', [AuthController::class, 'signInWithApple']);
-    Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
-    Route::post('/resend-verification', [AuthController::class, 'resendVerificationCode']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,60');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/auth/apple', [AuthController::class, 'signInWithApple'])->middleware('throttle:10,1');
+    Route::post('/verify-email', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
+    Route::post('/resend-verification', [AuthController::class, 'resendVerificationCode'])->middleware('throttle:3,60');
 
     // 🔑 Forgot Password
-    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-    Route::post('/verify-password-otp', [AuthController::class, 'verifyPasswordOtp']);
-    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,60');
+    Route::post('/verify-password-otp', [AuthController::class, 'verifyPasswordOtp'])->middleware('throttle:10,1');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,60');
 
     // 💰 Promotion Packages (Public - accessible without authentication)
     Route::get('/promotion/packages', [PromotionController::class, 'getPackages']);

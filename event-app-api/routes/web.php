@@ -1,10 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\EventWebController;
 use App\Http\Controllers\Web\AuthController;
@@ -15,9 +11,10 @@ use App\Http\Controllers\Web\PaymentQrWebController;
 
 // Home and static pages
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::view('/styleguide', 'styleguide')->name('styleguide');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
-Route::post('/contact', [HomeController::class, 'contactSubmit'])->name('contact.submit');
+Route::post('/contact', [HomeController::class, 'contactSubmit'])->middleware('throttle:3,10')->name('contact.submit');
 Route::get('/faq', [HomeController::class, 'faq'])->name('faq');
 Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
 Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
@@ -56,22 +53,22 @@ Route::post('/ads/{id}/donate', [AdsController::class, 'donate'])->name('ads.don
 
 // Authentication routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,60');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Email verification routes
 Route::get('/verify-email', [AuthController::class, 'showVerifyEmail'])->name('verify.email');
-Route::post('/verify-email', [AuthController::class, 'verifyEmail'])->name('verify.email.submit');
+Route::post('/verify-email', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1')->name('verify.email.submit');
 
 // Password reset routes (OTP-based)
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
-Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:3,60')->name('password.email');
 Route::get('/verify-otp', [AuthController::class, 'showVerifyOTP'])->name('password.verify-otp');
-Route::post('/verify-otp', [AuthController::class, 'verifyPasswordOTP'])->name('password.verify-otp.submit');
+Route::post('/verify-otp', [AuthController::class, 'verifyPasswordOTP'])->middleware('throttle:10,1')->name('password.verify-otp.submit');
 Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.reset');
-Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,60')->name('password.update');
 
 // Profile routes
 Route::get('/profile', [AuthController::class, 'profile'])->name('profile')->middleware('auth');
@@ -84,10 +81,10 @@ Route::get('/ticket/{bookingId}', [TicketController::class, 'downloadTicket'])->
 
 // PayPal Payment Routes
 Route::get('/paypal-payment/{eventId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'showEventPayment'])->name('paypal.payment');
-Route::post('/paypal-payment/{eventId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'processEventPayment'])->name('paypal.payment.process');
+Route::post('/paypal-payment/{eventId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'processEventPayment'])->middleware('throttle:10,1')->name('paypal.payment.process');
 
 Route::get('/paypal-donate/{transactionId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'showDonationForm'])->name('paypal.donate');
-Route::post('/paypal-donate/{transactionId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'processDonation'])->name('paypal.donate.process');
+Route::post('/paypal-donate/{transactionId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'processDonation'])->middleware('throttle:10,1')->name('paypal.donate.process');
 
 // PayPal Connect OAuth Routes
 Route::middleware('auth')->group(function () {
@@ -98,43 +95,4 @@ Route::middleware('auth')->group(function () {
 // OAuth callback must be accessible without auth (PayPal redirects here)
 // Security is handled via state token validation in the controller
 Route::get('/paypal/callback', [App\Http\Controllers\PayPalConnectController::class, 'handleCallback'])->name('paypal.callback');
-
-// Debug route for testing CSRF
-Route::get('/test-csrf', function () {
-    return response()->json(['csrf_token' => csrf_token()]);
-});
-
-// Debug route for testing user authentication
-Route::get('/test-auth', function () {
-    $user = DB::table('users')->where('email', 'test@example.com')->first();
-    if ($user) {
-        $passwordCheck = Hash::check('password123', $user->password);
-        return response()->json([
-            'user_exists' => true,
-            'user_id' => $user->id,
-            'user_email' => $user->email,
-            'password_valid' => $passwordCheck,
-            'password_hash' => $user->password
-        ]);
-    }
-    return response()->json(['user_exists' => false]);
-});
-
-// Debug route for testing login
-Route::post('/test-login', function (Request $request) {
-    $credentials = $request->only('email', 'password');
-    $user = DB::table('users')->where('email', $credentials['email'])->first();
-
-    if ($user && Hash::check($credentials['password'], $user->password)) {
-        Auth::loginUsingId($user->id);
-        return response()->json(['success' => true, 'message' => 'Login successful']);
-    }
-
-    return response()->json(['success' => false, 'message' => 'Invalid credentials']);
-});
-
-// Test route for toast notifications
-Route::get('/test-toast', function () {
-    return redirect()->route('home')->with('success', '🎉 Test toast notification! This is a beautiful animated success message!');
-});
 

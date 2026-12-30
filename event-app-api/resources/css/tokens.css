@@ -1,0 +1,60 @@
+/* EventGo Design System Tokens (Light First + Dark Mode) */
+:root {
+    /* Brand */
+    --eg-primary: #584CF4;
+    --eg-primary-hover: #4A3DD1;
+    --eg-primary-tint: #EEF0FF;
+    --eg-accent: #FFB800;
+    --eg-accent-text: #111827;
+
+    /* Surfaces */
+    --eg-bg: #F8F9FA;
+    --eg-surface: #FFFFFF;
+    --eg-surface-elevated: #FFFFFF;
+    --eg-border: #E5E7EB;
+
+    /* Typography */
+    --eg-text: #111827;
+    --eg-text-secondary: #6B7280;
+    --eg-text-muted: #9CA3AF;
+    --eg-on-primary: #FFFFFF;
+
+    /* Semantic */
+    --eg-success: #16A34A;
+    --eg-warning: #F59E0B;
+    --eg-error: #DC2626;
+    --eg-info: #2563EB;
+
+    /* Radii */
+    --eg-radius-sm: 8px;
+    --eg-radius-md: 16px;
+    --eg-radius-lg: 24px;
+    --eg-radius-pill: 9999px;
+
+    /* Shadows */
+    --eg-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05), 0 4px 12px rgba(17, 24, 39, 0.04);
+    --eg-shadow-md: 0 6px 20px rgba(17, 24, 39, 0.08);
+    --eg-shadow-lg: 0 16px 40px rgba(17, 24, 39, 0.14);
+}
+
+[data-theme="dark"] {
+    --eg-primary: #7C72FF;
+    --eg-primary-hover: #6A5FF5;
+    --eg-primary-tint: rgba(124, 114, 255, 0.16);
+    --eg-accent: #FFB800;
+    --eg-accent-text: #111827;
+
+    --eg-bg: #0F1115;
+    --eg-surface: #181A20;
+    --eg-surface-elevated: #222530;
+    --eg-border: #2A2D38;
+
+    --eg-text: #F3F4F6;
+    --eg-text-secondary: #9CA3AF;
+    --eg-text-muted: #6B7280;
+    --eg-on-primary: #FFFFFF;
+
+    --eg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25);
+    --eg-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --eg-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6);
+}

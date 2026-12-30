@@ -55,6 +55,27 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    public const ROLE_USER = 'user';
+    public const ROLE_ORGANIZER = 'organizer';
+    public const ROLE_MODERATOR = 'moderator';
+    public const ROLE_SUPPORT = 'support';
+    public const ROLE_FINANCE = 'finance';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+
+    public function hasRole(string|array $roles): bool
+    {
+        $allowed = is_array($roles) ? $roles : [$roles];
+        $current = $this->role ?? self::ROLE_USER;
+
+        return in_array($current, $allowed, true);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole([self::ROLE_ADMIN, self::ROLE_SUPER_ADMIN]);
+    }
+
     public function getInterestsAttribute($value)
     {
         return json_decode($value, true) ?? [];

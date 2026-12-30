@@ -279,6 +279,7 @@ class AuthController extends Controller
         $user = User::where('email', $email)->first();
         $user->password = Hash::make($request->password);
         $user->save();
+        $user->tokens()->delete();
 
         // Clear session
         session()->forget('password_reset_email');
@@ -440,6 +441,10 @@ class AuthController extends Controller
                 'password' => Hash::make($request->new_password),
                 'updated_at' => now(),
             ]);
+
+        // Revoke API tokens and rotate web session
+        $user->tokens()->delete();
+        $request->session()->regenerate();
 
         return back()->with('success', '🔐 Password changed successfully!');
     }
