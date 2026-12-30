@@ -1,185 +1,87 @@
-@extends('layouts.app')
+@extends('layouts.redesign')
 
-@section('title', 'Terms of Service - EventGo-Live')
+@section('title', 'Terms of Service — EventGo')
+@section('meta_description', 'Read the Terms of Service governing your use of the EventGo website, mobile apps, ticket purchases, and event hosting.')
 
 @section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="space-y-2 border-b border-[var(--eg-border)] pb-6 mb-10">
+        <x-badge variant="neutral">Legal</x-badge>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--eg-text)]">Terms of Service</h1>
+        <p class="text-xs text-[var(--eg-text-secondary)]">Effective Date: {{ date('F j, Y') }}</p>
+    </div>
 
-            <h1 class="mb-5 text-center fw-bold">Terms of Service</h1>
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+        {{-- Sticky Table of Contents --}}
+        <aside class="hidden lg:block lg:sticky lg:top-24">
+            <x-card padding="p-5" class="space-y-2.5 text-xs font-semibold text-[var(--eg-text-secondary)]">
+                <p class="uppercase tracking-wider text-[11px] text-[var(--eg-text-muted)] mb-2">Contents</p>
+                <a href="#tos-1" class="block hover:text-[var(--eg-primary)]">1. Acceptance &amp; Eligibility</a>
+                <a href="#tos-2" class="block hover:text-[var(--eg-primary)]">2. Accounts &amp; Security</a>
+                <a href="#tos-3" class="block hover:text-[var(--eg-primary)]">3. Marketplace Role</a>
+                <a href="#tos-4" class="block hover:text-[var(--eg-primary)]">4. Tickets, Pricing &amp; Fees</a>
+                <a href="#tos-5" class="block hover:text-[var(--eg-primary)]">5. Refunds &amp; Cancellations</a>
+                <a href="#tos-6" class="block hover:text-[var(--eg-primary)]">6. Organizer Obligations</a>
+                <a href="#tos-7" class="block hover:text-[var(--eg-primary)]">7. Prohibited Conduct</a>
+                <a href="#tos-8" class="block hover:text-[var(--eg-primary)]">8. Intellectual Property</a>
+                <a href="#tos-9" class="block hover:text-[var(--eg-primary)]">9. Liability &amp; Disclaimers</a>
+                <a href="#tos-10" class="block hover:text-[var(--eg-primary)]">10. Contact</a>
+            </x-card>
+        </aside>
 
-            <div class="terms-content" style="line-height: 1.9; font-size: 15px; color:#333;">
+        {{-- Content --}}
+        <div class="lg:col-span-3">
+            <x-card class="space-y-7 text-sm leading-relaxed text-[var(--eg-text-secondary)]">
+                <section id="tos-1" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">1. Acceptance &amp; Eligibility</h2>
+                    <p>By accessing or using the EventGo website (eventgo-live.com) or the EventGo iOS and Android mobile applications, you agree to be bound by these Terms of Service. You must be at least 13 years old (or the age of digital consent in your jurisdiction) to use EventGo, and at least 18 years old to host paid events or receive payouts.</p>
+                </section>
 
-                <h2 class="mt-4">Acknowledgment and Acceptance of Terms of Service</h2>
-                <p>
-                    EVENTGO-Live LLC ("EVENTGO-Live", "we" or "us") provides certain services (described below) on or
-                    through our website, www.eventgo-live.com. By using our Service—whether via a personal computer,
-                    mobile phone, or any internet-enabled device (each a "Device")—you agree to be bound by these
-                    Terms of Service.
-                </p>
+                <section id="tos-2" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">2. Accounts &amp; Security</h2>
+                    <p>You are responsible for maintaining the confidentiality of your login credentials and for all activity under your account. You agree to provide accurate registration information and notify us immediately of any unauthorized access.</p>
+                </section>
 
-                <p>
-                    These Terms constitute the entire agreement between you and EVENTGO-LIVE LLC and supersede all
-                    prior agreements. Additional policies, guidelines, or rules applicable to specific features are
-                    incorporated by reference.
-                </p>
+                <section id="tos-3" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">3. Marketplace Role</h2>
+                    <p>EventGo operates as a ticketing and event discovery platform connecting independent event organizers ("Organizers") with attendees ("Attendees"). EventGo is not the creator, owner, or host of listed events unless explicitly stated. Organizers are solely responsible for event delivery, safety, venue compliance, and accuracy of event listings.</p>
+                </section>
 
-                <p>
-                    If you do not agree to these Terms, please do not use the Service. Questions may be directed to
-                    <strong>support@eventgo-live.com</strong>.
-                </p>
+                <section id="tos-4" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">4. Tickets, Pricing &amp; Fees</h2>
+                    <p>Free events carry a 0% platform fee. For paid events, ticket prices are set by the Organizer, and all applicable platform or payment processing fees are displayed prior to purchase. Payments are processed securely through PayPal. Upon successful payment, EventGo issues a digital QR ticket and PDF receipt.</p>
+                </section>
 
-                <p class="fw-semibold">
-                    BY USING ANY PART OF THE SERVICE OR COMPLETING ANY REGISTRATION OR PURCHASE, YOU AGREE TO BE
-                    LEGALLY BOUND BY THESE TERMS. IF YOU DO NOT AGREE, DO NOT ACCESS OR USE THE SERVICE.
-                </p>
+                <section id="tos-5" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">5. Refunds &amp; Cancellations</h2>
+                    <p>Refund policies are determined by each Organizer and apply to all purchases for their event. If an event is canceled by the Organizer, Attendees are entitled to a refund of the ticket price. Platform and payment processing fees may be non-refundable unless required by law.</p>
+                </section>
 
-                <p class="fw-semibold text-danger">
-                    THESE TERMS CONTAIN A MANDATORY ARBITRATION PROVISION AND CLASS ACTION WAIVER.
-                </p>
+                <section id="tos-6" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">6. Organizer Obligations &amp; Payouts</h2>
+                    <p>Organizers must connect a valid PayPal account to receive payouts for paid events and are solely responsible for collecting, reporting, and remitting any applicable sales, VAT, or local taxes. EventGo reserves the right to hold or reverse payouts in the event of fraud, chargebacks, or canceled events.</p>
+                </section>
 
-                <hr class="my-4">
+                <section id="tos-7" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">7. Prohibited Conduct &amp; Anti-Scalping</h2>
+                    <p>You may not post fraudulent, illegal, or misleading events; use automated bots to purchase or scrape tickets; counterfeit QR codes; harass other users; or circumvent platform fees. We may remove listings or suspend accounts that violate these rules without prior notice.</p>
+                </section>
 
-                <h3>Overview</h3>
-                <p>The EVENTGO-LIVE LLC App allows users to:</p>
-                <ul>
-                    <li>Create and send invitations for free or paid events</li>
-                    <li>Receive and respond to invitations</li>
-                    <li>Search and discover events</li>
-                    <li>Access QR-based tickets</li>
-                    <li>Transfer money peer-to-peer</li>
-                    <li>Maintain a transaction history</li>
-                </ul>
+                <section id="tos-8" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">8. Intellectual Property</h2>
+                    <p>The EventGo name, logo, software, and design are protected by intellectual property laws. By uploading event images or descriptions, Organizers grant EventGo a non-exclusive license to display and promote that content across our website, apps, and marketing channels.</p>
+                </section>
 
-                <p>
-                    Any features added after the "Last Updated" date automatically become part of the Service.
-                </p>
+                <section id="tos-9" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">9. Limitation of Liability</h2>
+                    <p>EventGo is provided "as is" without warranties of any kind. To the maximum extent permitted by law, EventGo shall not be liable for indirect, incidental, or consequential damages arising from attendance at any third-party event or interruptions in service.</p>
+                </section>
 
-                <hr class="my-4">
-
-                <h3>Eligibility</h3>
-                <p>
-                    Use of the Service is void where prohibited by law. You represent that you have the legal capacity
-                    to enter into this agreement.
-                </p>
-                <p>
-                    You must be at least <strong>13 years old</strong> to register and at least <strong>18 years old</strong>
-                    to use paid or financial features.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>Privacy Policy</h3>
-                <p>
-                    Your use of the Service is governed by the EVENTGO-LIVE LLC Privacy and Data Use Policy, available
-                    on our website and within our mobile applications.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>Registration</h3>
-                <p>
-                    Registration may be required to access certain features, including sending invitations, managing
-                    accounts, uploading content, and accessing transaction information.
-                </p>
-                <p>
-                    You are solely responsible for maintaining the confidentiality of your login credentials and all
-                    activities conducted under your account.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>Mobile Application</h3>
-                <p>
-                    The Service may be accessed through the EVENTGO-LIVE LLC mobile application. Periodic updates may
-                    be required to continue using the Service.
-                </p>
-
-                <h4>Apple &amp; Android Devices</h4>
-                <p>
-                    These Terms are between you and EVENTGO-LIVE LLC only. Apple and Android are not responsible for
-                    the Service, maintenance, or support.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>License to Use the Service</h3>
-                <p>
-                    EVENTGO-LIVE LLC grants you a limited, non-exclusive, non-transferable license to use the Service
-                    for personal, non-commercial purposes only.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>Content Restrictions</h3>
-                <p>
-                    All content provided through the Service is protected by intellectual property laws. Unauthorized
-                    reproduction or distribution is strictly prohibited.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>User-Generated Content Policy</h3>
-                <p>
-                    EVENTGO-Live has zero tolerance for objectionable content or abusive users. By using this app, you agree to:
-                </p>
-                <ul>
-                    <li>Not post content that is offensive, harmful, or inappropriate.</li>
-                    <li>Report any objectionable content or abusive behavior you encounter.</li>
-                    <li>Use the block feature to prevent abusive users from appearing in your feed.</li>
-                    <li>Understand that we act on reports within 24 hours by removing content and taking action against offending accounts.</li>
-                </ul>
-                <p>
-                    For support or to report issues, contact us at <strong>support@eventgo-live.com</strong>.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>User Materials</h3>
-                <p>
-                    You are solely responsible for any content you submit. By submitting content, you grant
-                    EVENTGO-LIVE LLC a perpetual, worldwide, royalty-free license to use such content.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>Prohibited Use</h3>
-                <p>
-                    You agree not to misuse the Service, including posting unlawful, abusive, defamatory, obscene,
-                    infringing, or malicious content, or interfering with other users or system operations.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>Third-Party Links</h3>
-                <p>
-                    The Service may contain links to third-party websites. EVENTGO-LIVE LLC is not responsible for the
-                    content or practices of such third parties.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>Indemnification</h3>
-                <p>
-                    You agree to indemnify and hold harmless EVENTGO-LIVE LLC from any claims arising from your use of
-                    the Service or violation of these Terms.
-                </p>
-
-                <hr class="my-4">
-
-                <h3>Disclaimer of Warranties</h3>
-                <p>
-                    The Service is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind.
-                </p>
-
-                <hr class="my-5">
-
-                <p class="text-center text-muted small">
-                    &copy; EVENTGO-LIVE LLC, 2025. All rights reserved.
-                </p>
-
-            </div>
+                <section id="tos-10" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">10. Changes &amp; Contact</h2>
+                    <p>We may update these Terms from time to time. Continued use after updates constitutes acceptance. For questions, please reach us through the <a href="{{ route('contact') }}" class="text-[var(--eg-primary)] font-semibold hover:underline">Contact page</a>.</p>
+                </section>
+            </x-card>
         </div>
     </div>
 </div>

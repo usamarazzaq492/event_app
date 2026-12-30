@@ -17,17 +17,13 @@ class EventWebController extends Controller
      */
     public function index(Request $request)
     {
-        // Get 4 upcoming events for top section
-        // Sort promoted events first, then by date
         $query = Event::query()
-            ->where('startDate', '>=', now())
-            ->orderByRaw('CASE WHEN isPromoted = 1 AND promotionEndDate > NOW() THEN 0 ELSE 1 END')
-            ->orderBy('startDate', 'asc');
+            ->where('startDate', '>=', now());
 
-        // Apply search filter if provided
-        if ($request->has('q') && $request->q) {
+        // Apply keyword search filter if provided
+        if ($request->filled('q')) {
             $searchTerm = $request->q;
-            $query->where(function($q) use ($searchTerm) {
+            $query->where(function ($q) use ($searchTerm) {
                 $q->where('eventTitle', 'like', "%{$searchTerm}%")
                   ->orWhere('description', 'like', "%{$searchTerm}%")
                   ->orWhere('category', 'like', "%{$searchTerm}%")
@@ -36,9 +32,80 @@ class EventWebController extends Controller
             });
         }
 
-        $events = $query->paginate(12);
+        // Apply city filter if provided
+        if ($request->filled('city')) {
+            $city = $request->city;
+            $query->where(function ($q) use ($city) {
+                $q->where('city', 'like', "%{$city}%")
+                  ->orWhere('state', 'like', "%{$city}%")
+                  ->orWhere('address', 'like', "%{$city}%");
+            });
+        }
 
-        return view('events.index', compact('events'));
+        // Apply category filter if provided
+        if ($request->filled('category')) {
+            $query->where('category', 'like', '%' . $request->category . '%');
+        }
+
+        // Apply date quick-filter if provided (today, weekend, month)
+        if ($request->filled('date')) {
+            $dateFilter = $request->date;
+            if ($dateFilter === 'today') {
+                $query->whereDate('startDate', today());
+            } elseif ($dateFilter === 'weekend') {
+                $startOfWeekend = now()->isWeekend() ? today() : now()->next(\Carbon\Carbon::FRIDAY)->startOfDay();
+                $endOfWeekend = $startOfWeekend->copy()->endOfWeek(\Carbon\Carbon::SUNDAY);
+                $query->whereBetween('startDate', [$startOfWeekend->toDateString(), $endOfWeekend->toDateString()]);
+            } elseif ($dateFilter === 'month') {
+                $query->whereBetween('startDate', [today()->toDateString(), now()->endOfMonth()->toDateString()]);
+            }
+        }
+
+        // Apply price filter if provided (free, paid, under25, under50)
+        if ($request->filled('price')) {
+            $priceFilter = $request->price;
+            if ($priceFilter === 'free') {
+                $query->where(function ($q) {
+                    $q->whereNull('eventPrice')->orWhere('eventPrice', '<=', 0);
+                });
+            } elseif ($priceFilter === 'paid') {
+                $query->where('eventPrice', '>', 0);
+            } elseif ($priceFilter === 'under25') {
+                $query->where('eventPrice', '>', 0)->where('eventPrice', '<=', 25);
+            } elseif ($priceFilter === 'under50') {
+                $query->where('eventPrice', '>', 0)->where('eventPrice', '<=', 50);
+            }
+        }
+
+        // Apply sort order
+        $sort = $request->get('sort', 'featured');
+        if ($sort === 'soonest') {
+            $query->orderBy('startDate', 'asc')->orderBy('startTime', 'asc');
+        } elseif ($sort === 'price_asc') {
+            $query->orderByRaw('COALESCE(eventPrice, 0) asc')->orderBy('startDate', 'asc');
+        } elseif ($sort === 'price_desc') {
+            $query->orderByRaw('COALESCE(eventPrice, 0) desc')->orderBy('startDate', 'asc');
+        } else {
+            // Default: promoted first, then soonest
+            $query->orderByRaw('CASE WHEN isPromoted = 1 AND promotionEndDate > NOW() THEN 0 ELSE 1 END')
+                  ->orderBy('startDate', 'asc');
+        }
+
+        $events = $query->paginate(12)->withQueryString();
+
+        $savedEventIds = [];
+        if (Auth::check()) {
+            try {
+                $savedEventIds = DB::table('saved_events')
+                    ->where('userId', Auth::user()->userId)
+                    ->pluck('eventId')
+                    ->toArray();
+            } catch (\Throwable $e) {
+                $savedEventIds = [];
+            }
+        }
+
+        return view('events.index', compact('events', 'savedEventIds'));
     }
 
     /**
@@ -91,7 +158,65 @@ class EventWebController extends Controller
             }
         }
 
-        return view('events.show', compact('event', 'isOwner', 'promotionStatus', 'qrCodes'));
+        $isSaved = false;
+        if (Auth::check()) {
+            try {
+                $isSaved = DB::table('saved_events')
+                    ->where('userId', Auth::user()->userId)
+                    ->where('eventId', (int) $event->eventId)
+                    ->exists();
+            } catch (\Throwable $e) {
+                $isSaved = false;
+            }
+        }
+
+        $similarEvents = Event::query()
+            ->where('eventId', '!=', $event->eventId)
+            ->where('startDate', '>=', now())
+            ->where(function ($q) use ($event) {
+                $q->where('category', $event->category)
+                  ->orWhere('city', $event->city);
+            })
+            ->orderBy('startDate', 'asc')
+            ->limit(3)
+            ->get();
+
+        return view('events.show', compact('event', 'isOwner', 'promotionStatus', 'qrCodes', 'similarEvents', 'isSaved'));
+    }
+
+    /**
+     * Download an .ics calendar file for the event
+     */
+    public function calendar($id)
+    {
+        $event = Event::findOrFail((int) $id);
+        $start = \Carbon\Carbon::parse($event->startDate . ' ' . ($event->startTime ?: '09:00:00'));
+        $end = \Carbon\Carbon::parse(($event->endDate ?: $event->startDate) . ' ' . ($event->endTime ?: '11:00:00'));
+
+        $escape = fn ($str) => str_replace(["\\", ";", ",", "\n", "\r"], ["\\\\", "\\;", "\\,", "\\n", ""], (string) $str);
+        $location = trim(($event->address ? $event->address . ', ' : '') . ($event->city ?? ''));
+
+        $ics = implode("\r\n", [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//EventGo//EventGo Live//EN',
+            'BEGIN:VEVENT',
+            'UID:eventgo-' . $event->eventId . '@eventgo-live.com',
+            'DTSTAMP:' . now()->utc()->format('Ymd\THis\Z'),
+            'DTSTART:' . $start->utc()->format('Ymd\THis\Z'),
+            'DTEND:' . $end->utc()->format('Ymd\THis\Z'),
+            'SUMMARY:' . $escape($event->eventTitle),
+            'DESCRIPTION:' . $escape(\Illuminate\Support\Str::limit(strip_tags($event->description ?? ''), 400)),
+            'LOCATION:' . $escape($location),
+            'URL:' . route('events.show', $event->eventId),
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ]);
+
+        return response($ics, 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="eventgo-' . $event->eventId . '.ics"',
+        ]);
     }
 
     /**
@@ -108,6 +233,42 @@ class EventWebController extends Controller
     public function search(Request $request)
     {
         return $this->index($request);
+    }
+
+    /**
+     * Toggle save/bookmark on an event
+     */
+    public function toggleSave(Request $request, $id)
+    {
+        $userId = Auth::user()->userId;
+        $eventId = (int) $id;
+
+        $exists = DB::table('saved_events')
+            ->where('userId', $userId)
+            ->where('eventId', $eventId)
+            ->exists();
+
+        if ($exists) {
+            DB::table('saved_events')
+                ->where('userId', $userId)
+                ->where('eventId', $eventId)
+                ->delete();
+            $saved = false;
+        } else {
+            DB::table('saved_events')->insert([
+                'userId' => $userId,
+                'eventId' => $eventId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $saved = true;
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['saved' => $saved]);
+        }
+
+        return back()->with('success', $saved ? 'Event saved!' : 'Event removed from saved.');
     }
 
     /**

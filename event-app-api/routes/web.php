@@ -26,9 +26,11 @@ Route::get('/events/search', [EventWebController::class, 'search'])->name('event
 Route::get('/events/create', [EventWebController::class, 'create'])->name('events.create')->middleware('auth');
 Route::post('/events', [EventWebController::class, 'store'])->name('events.store')->middleware('auth');
 Route::get('/events/{id}', [EventWebController::class, 'show'])->name('events.show');
+Route::get('/events/{id}/calendar.ics', [EventWebController::class, 'calendar'])->name('events.calendar');
 Route::get('/events/{id}/edit', [EventWebController::class, 'edit'])->name('events.edit')->middleware('auth');
 Route::put('/events/{id}', [EventWebController::class, 'update'])->name('events.update')->middleware('auth');
 Route::post('/events/{id}/book', [EventWebController::class, 'book'])->name('events.book')->middleware('auth');
+Route::post('/events/{id}/save', [EventWebController::class, 'toggleSave'])->name('events.save')->middleware(['auth', 'throttle:30,1']);
 
 // Promotion routes
 Route::get('/promotion/select-event', [PromotionWebController::class, 'selectEvent'])->name('promotion.select-event')->middleware('auth');
@@ -49,7 +51,6 @@ Route::get('/ads/{id}', [AdsController::class, 'show'])->name('ads.show');
 Route::get('/ads/{id}/edit', [AdsController::class, 'edit'])->name('ads.edit')->middleware('auth');
 Route::put('/ads/{id}', [AdsController::class, 'update'])->name('ads.update')->middleware('auth');
 Route::delete('/ads/{id}', [AdsController::class, 'destroy'])->name('ads.destroy')->middleware('auth');
-Route::post('/ads/{id}/donate', [AdsController::class, 'donate'])->name('ads.donate')->middleware('auth');
 
 // Authentication routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -82,9 +83,6 @@ Route::get('/ticket/{bookingId}', [TicketController::class, 'downloadTicket'])->
 // PayPal Payment Routes
 Route::get('/paypal-payment/{eventId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'showEventPayment'])->name('paypal.payment');
 Route::post('/paypal-payment/{eventId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'processEventPayment'])->middleware('throttle:10,1')->name('paypal.payment.process');
-
-Route::get('/paypal-donate/{transactionId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'showDonationForm'])->name('paypal.donate');
-Route::post('/paypal-donate/{transactionId}', [App\Http\Controllers\Web\PayPalPaymentController::class, 'processDonation'])->middleware('throttle:10,1')->name('paypal.donate.process');
 
 // PayPal Connect OAuth Routes
 Route::middleware('auth')->group(function () {

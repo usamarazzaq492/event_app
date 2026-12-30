@@ -1,687 +1,250 @@
-@extends('layouts.app')
+@extends('layouts.redesign')
 
-@section('title', 'EventGo - Connect. Create. Experience.')
+@section('title', 'EventGo — Discover Events You\'ll Love')
+@section('meta_description', 'Discover concerts, food festivals, sports, and local experiences near you on EventGo. Book tickets or host your own event.')
 
 @section('content')
-<style>
-:root {
-    --primary: #584CF4;
-    --primary-dark: #4a3dd9;
-    --secondary: #ff9500;
-    --bg: #ffffff;
-    --muted: #6b7280;
-    --card-shadow: 0 10px 20px rgba(88, 76, 244, 0.08);
-}
-
-/* Hero section styles */
-.hero__v6 {
-    background: linear-gradient(135deg, #584CF4 0%, #7c6bff 50%, #ff9500 100%);
-    color: white;
-    padding: 4.5rem 0;
-    border-bottom-left-radius: 16px;
-    border-bottom-right-radius: 16px;
-}
-
-.hero__v6 h1 {
-    font-weight: 800;
-    letter-spacing: -0.02em;
-}
-
-.hero__v6 .lead {
-    opacity: 0.95;
-}
-
-/* Card styles */
-.feature-card {
-    border-radius: 12px;
-    box-shadow: var(--card-shadow);
-    transition: transform .22s cubic-bezier(.2,.9,.3,1), box-shadow .22s;
-    background: var(--bg);
-    padding: 1.25rem;
-    min-height: 180px;
-    border: none !important;
-}
-
-.feature-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 18px 40px rgba(88, 76, 244, 0.15);
-}
-
-.feature-icon {
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    color: white;
-    margin-bottom: .75rem;
-    font-size: 1.5rem;
-}
-
-/* Search bar styling */
-.hero__v6 .input-group {
-    border-radius: 12px;
-    overflow: hidden;
-    background: white;
-}
-
-.hero__v6 .input-group-text,
-.hero__v6 .form-control {
-    border: none;
-    background: white;
-}
-
-.hero__v6 .btn-primary {
-    background: var(--primary);
-    border: none;
-}
-
-/* Detail hero sections */
-.detail-hero {
-    background: linear-gradient(180deg, rgba(88, 76, 244, 0.08), rgba(255,255,255,0));
-    padding: 3rem 1.5rem;
-    border-radius: 12px;
-    margin-bottom: 2rem;
-}
-
-.py-6 {
-    padding-top: 3rem !important;
-    padding-bottom: 3rem !important;
-}
-
-.py-8 {
-    padding-top: 4rem !important;
-    padding-bottom: 4rem !important;
-}
-
-/* Button styles */
-.btn-ghost {
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.18);
-    color: white;
-}
-
-.btn-ghost:hover {
-    background: rgba(255,255,255,0.2);
-    color: white;
-}
-</style>
-
-<!-- Hero Section -->
-<section class="hero-section">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6" data-aos="fade-right" data-aos-delay="100">
-                <h1 class="hero-title">
-                    EVENTS, MEETUPS & <span class="hero-highlight">CONNECTIONS</span>
-                </h1>
-                <div class="hero-meta mb-4">
-                    <span class="me-4"><i class="bi bi-calendar me-2"></i>{{ \Carbon\Carbon::now()->format('F d, Y') }}</span>
-                    <span><i class="bi bi-geo-alt me-2"></i>Global Events</span>
-                </div>
-                <div class="hero-buttons">
-                    <a href="{{ route('events.index') }}" class="btn btn-explore">Explore Events</a>
-                </div>
-            </div>
-            <div class="col-lg-6 mt-5 mt-lg-0" data-aos="fade-left" data-aos-delay="200">
-                <!-- Bootstrap carousel -->
-                <div id="heroCarousel" class="carousel slide rounded-4 shadow-lg" data-bs-ride="carousel">
-                    <div class="carousel-inner">
-                        <div class="carousel-item active">
-                            <img src="https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2?auto=format&fit=crop&w=1200&q=80"
-                                class="d-block w-100 rounded-4" alt="Concert" />
-                            <div class="carousel-caption d-none d-md-block text-start">
-                                <h5>Summer Music Festival</h5>
-                                <p>Live bands • Outdoor stage • Open-air</p>
-                            </div>
-                        </div>
-                        <div class="carousel-item">
-                            <img src="https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=80"
-                                class="d-block w-100 rounded-4" alt="Tech Event" />
-                            <div class="carousel-caption d-none d-md-block text-start">
-                                <h5>Tech Community Event</h5>
-                                <p>Keynotes • Workshops • Networking</p>
-                            </div>
-                        </div>
-                        <div class="carousel-item">
-                            <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
-                                class="d-block w-100 rounded-4" alt="Meetup" />
-                            <div class="carousel-caption d-none d-md-block text-start">
-                                <h5>Startups & Meetups</h5>
-                                <p>Pitch nights • Demo tables • Meet founders</p>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon"></span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
-                        <span class="carousel-control-next-icon"></span>
-                    </button>
-                </div>
-            </div>
+{{-- Flash Messages --}}
+@if(session('success'))
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="rounded-2xl bg-[var(--eg-success)] text-white px-5 py-3.5 text-sm font-medium shadow-[var(--eg-shadow-sm)]">
+            {{ session('success') }}
         </div>
     </div>
-</section>
+@endif
+@if(session('error'))
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="rounded-2xl bg-[var(--eg-error)] text-white px-5 py-3.5 text-sm font-medium shadow-[var(--eg-shadow-sm)]">
+            {{ session('error') }}
+        </div>
+    </div>
+@endif
 
-<!-- Search Filter Section -->
-<section class="search-filter" data-aos="fade-up" data-aos-delay="300">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-4">
-                <input type="text" class="search-input" placeholder="Event Name">
+{{-- 1. Full-Bleed Eventbrite-Style Hero Banner --}}
+<section class="relative overflow-hidden bg-[#0F1115]">
+    {{-- Background Concert/Festival Image --}}
+    <img
+        src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1920&q=80"
+        alt="Live event crowd"
+        class="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+    >
+    {{-- Rich gradient overlay for crisp text contrast --}}
+    <div class="absolute inset-0 bg-gradient-to-b from-[#0F1115]/75 via-[#181A20]/70 to-[#0F1115]/90"></div>
+    <div class="pointer-events-none absolute inset-0"
+         style="background: radial-gradient(circle at 20% 25%, rgba(88, 76, 244, 0.35), transparent 50%), radial-gradient(circle at 80% 75%, rgba(255, 184, 0, 0.18), transparent 45%);">
+    </div>
+
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 text-center">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/15 text-white backdrop-blur-md border border-white/20 mb-5">
+            <span class="w-2 h-2 rounded-full bg-[#FFB800]"></span>
+            Concerts, festivals, sports &amp; local experiences
+        </span>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-[58px] font-extrabold tracking-tight text-white leading-[1.08]">
+            Discover events you'll love
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-white/80 max-w-2xl mx-auto">
+            Find unforgettable live experiences near you, get instant QR tickets, or host your own event in minutes.
+        </p>
+
+        {{-- Floating Search Bar --}}
+        <form action="{{ route('events.search') }}" method="GET"
+              class="mt-8 sm:mt-10 bg-white p-2 rounded-2xl shadow-2xl flex flex-col md:flex-row items-stretch md:items-center gap-2 max-w-4xl mx-auto">
+            <div class="flex-1 flex items-center gap-2.5 px-4 py-2.5 rounded-xl focus-within:bg-[#F8F9FA] transition">
+                <svg class="w-5 h-5 shrink-0 text-[#6B7280]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Search events, concerts, or artists"
+                       class="w-full bg-transparent text-sm text-[#111827] placeholder:text-[#6B7280] focus:outline-none">
             </div>
-            <div class="col-md-3">
-                <input type="text" class="search-input" placeholder="Location">
+
+            <div class="hidden md:block w-px h-8 bg-[#E5E7EB]"></div>
+
+            <div class="md:w-48 flex items-center gap-2.5 px-4 py-2.5 rounded-xl focus-within:bg-[#F8F9FA] transition">
+                <svg class="w-5 h-5 shrink-0 text-[#6B7280]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                </svg>
+                <input type="text" name="city" value="{{ request('city') }}" placeholder="Any city"
+                       class="w-full bg-transparent text-sm text-[#111827] placeholder:text-[#6B7280] focus:outline-none">
             </div>
-            <div class="col-md-3">
-                <select class="search-input">
-                    <option>Category</option>
-                    <option>Music</option>
-                    <option>Business</option>
-                    <option>Technology</option>
-                    <option>Education</option>
+
+            <div class="hidden md:block w-px h-8 bg-[#E5E7EB]"></div>
+
+            <div class="md:w-44 flex items-center gap-2 px-4 py-2.5 rounded-xl focus-within:bg-[#F8F9FA] transition">
+                <svg class="w-5 h-5 shrink-0 text-[#6B7280]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                </svg>
+                <select name="date" aria-label="Date filter"
+                        class="w-full bg-transparent text-sm text-[#111827] focus:outline-none cursor-pointer">
+                    <option value="">Any date</option>
+                    <option value="today" @selected(request('date') === 'today')>Today</option>
+                    <option value="weekend" @selected(request('date') === 'weekend')>This Weekend</option>
+                    <option value="month" @selected(request('date') === 'month')>This Month</option>
                 </select>
             </div>
-            <div class="col-md-2">
-                <button class="search-btn w-100">Search</button>
-            </div>
-        </div>
-    </div>
-</section>
 
-<!-- Featured Promoted Events Section -->
-@if($promotedEvents && $promotedEvents->count() > 0)
-<section class="py-6" style="background: linear-gradient(180deg, rgba(255, 193, 7, 0.05), rgba(255,255,255,0));">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h3 class="mb-1">
-                    <i class="bi bi-star-fill text-warning"></i> Featured Events
-                </h3>
-                <p class="text-muted small mb-0">Promoted events you don't want to miss</p>
-            </div>
-        </div>
+            <x-button type="submit" variant="primary" size="lg" class="md:px-8 rounded-xl">
+                Search
+            </x-button>
+        </form>
 
-        <div class="row g-3">
-            @foreach($promotedEvents as $index => $event)
-            <div class="col-md-3" data-aos="fade-up" data-aos-delay="{{ 80 * ($index + 1) }}">
-                <a href="{{ route('events.show', $event->eventId) }}" class="text-decoration-none">
-                    <div class="card rounded-3 border-0 shadow-lg h-100 position-relative" style="border: 2px solid #ffc107 !important;">
-                        <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2" style="z-index: 10; font-size: 0.7rem;">
-                            <i class="bi bi-star-fill"></i> PROMOTED
-                        </span>
-                        @if($event->eventImage)
-                            <img src="{{ asset($event->eventImage) }}"
-                                 class="card-img-top"
-                                 alt="{{ $event->eventTitle }}"
-                                 style="height: 200px; object-fit: cover;"
-                                 onerror="this.src='https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80'">
-                        @else
-                            <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80"
-                                 class="card-img-top"
-                                 style="height: 200px; object-fit: cover;"
-                                 alt="{{ $event->eventTitle }}">
-                        @endif
-                        <div class="card-body">
-                            <h5 class="card-title text-dark fw-bold">{{ \Illuminate\Support\Str::limit($event->eventTitle, 30) }}</h5>
-                            <p class="card-text text-muted small mb-2">
-                                <i class="bi bi-calendar-event me-1"></i>{{ \Carbon\Carbon::parse($event->startDate)->format('M d, Y') }}
-                            </p>
-                            <p class="card-text text-muted small mb-2">
-                                <i class="bi bi-geo-alt me-1"></i>{{ $event->city ?? 'Location TBA' }}
-                            </p>
-                            <p class="card-text text-muted small">
-                                <i class="bi bi-currency-dollar me-1"></i>
-                                @if($event->eventPrice && $event->eventPrice > 0)
-                                    ${{ number_format($event->eventPrice, 2) }}
-                                @else
-                                    Free
-                                @endif
-                            </p>
-                        </div>
-                    </div>
+        {{-- Quick Filter Chips --}}
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+            @foreach([
+                ['All Events', route('events.index')],
+                ['Music', route('events.search', ['category' => 'Music'])],
+                ['Food & Drink', route('events.search', ['category' => 'Food'])],
+                ['Sports', route('events.search', ['category' => 'Sports'])],
+                ['Business', route('events.search', ['category' => 'Business'])],
+                ['Nightlife', route('events.search', ['category' => 'Nightlife'])],
+            ] as [$chipLabel, $chipHref])
+                <a href="{{ $chipHref }}"
+                   class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-sm transition">
+                    {{ $chipLabel }}
                 </a>
-            </div>
             @endforeach
         </div>
     </div>
 </section>
+
+{{-- Trust & Value Strip --}}
+<section class="bg-[var(--eg-surface)] border-b border-[var(--eg-border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm font-medium text-[var(--eg-text-secondary)]">
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#16A34A] shrink-0"></span>
+            <span>Instant QR Tickets</span>
+        </div>
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#FFB800] shrink-0"></span>
+            <span>0% Fee on Free Events</span>
+        </div>
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#584CF4] shrink-0"></span>
+            <span>Secure PayPal Checkout</span>
+        </div>
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#2563EB] shrink-0"></span>
+            <span>Live on iOS &amp; Android</span>
+        </div>
+    </div>
+</section>
+
+{{-- 2. Explore Categories --}}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6">
+    <h2 class="text-xl font-bold text-[var(--eg-text)] mb-5">Explore Categories</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        @foreach([
+            ['Music', 'Music', 'M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z'],
+            ['Food & Drink', 'Food', 'M12 6v6m0 0v6m0-6h6m-6 0H6'],
+            ['Sports', 'Sports', 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 0v20M2 12h20'],
+            ['Business', 'Business', 'M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2'],
+            ['Arts & Culture', 'Art', 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'],
+            ['Nightlife', 'Nightlife', 'M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z'],
+        ] as [$label, $query, $iconPath])
+            <a href="{{ route('events.search', ['category' => $query]) }}"
+               class="group flex items-center gap-3 px-4 py-3.5 bg-[var(--eg-surface)] rounded-2xl shadow-[var(--eg-shadow-sm)] ring-1 ring-black/5 [html[data-theme=dark]_&]:ring-white/10 hover:ring-[var(--eg-primary)] hover:-translate-y-0.5 transition-all duration-200">
+                <span class="w-9 h-9 rounded-xl bg-[var(--eg-primary-tint)] text-[var(--eg-primary)] flex items-center justify-center shrink-0 group-hover:bg-[var(--eg-primary)] group-hover:text-white transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $iconPath }}"/>
+                    </svg>
+                </span>
+                <span class="text-sm font-semibold text-[var(--eg-text)] truncate">{{ $label }}</span>
+            </a>
+        @endforeach
+    </div>
+</section>
+
+{{-- 3. Featured / Promoted Events --}}
+@if(isset($promotedEvents) && $promotedEvents->isNotEmpty())
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5">
+            <h2 class="text-2xl font-extrabold tracking-tight text-[var(--eg-text)]">Featured Events</h2>
+            <x-badge variant="accent">Spotlight</x-badge>
+        </div>
+        <a href="{{ route('events.index') }}" class="text-sm font-semibold text-[var(--eg-primary)] hover:underline">
+            View all &rarr;
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach($promotedEvents as $event)
+            <x-event-card
+                :title="$event->eventTitle"
+                :date="\Carbon\Carbon::parse($event->startDate)->format('D, M j')"
+                :venue="$event->city ?: ($event->address ?: 'Location TBA')"
+                :time="$event->startTime ? \Carbon\Carbon::parse($event->startTime)->format('g:i A') : 'TBA'"
+                :price="($event->eventPrice && $event->eventPrice > 0) ? 'From $' . number_format($event->eventPrice, 0) : 'Free'"
+                :category="$event->category"
+                :image="$event->eventImage ? asset($event->eventImage) : null"
+                :href="route('events.show', $event->eventId)"
+                :eventId="$event->eventId"
+                :saved="in_array($event->eventId, $savedEventIds ?? [])"
+                :featured="true"
+            />
+        @endforeach
+    </div>
+</section>
 @endif
 
-<!-- Upcoming Events Section -->
-<section class="py-6">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="mb-0">Upcoming Events</h3>
-        </div>
-
-        <div class="row g-3">
-            @forelse($upcomingEvents->take(4) as $index => $event)
-            <div class="col-md-3" data-aos="fade-up" data-aos-delay="{{ 80 * ($index + 1) }}">
-                <a href="{{ route('events.show', $event->eventId) }}" class="text-decoration-none">
-                    <div class="card rounded-3 border-0 shadow-sm h-100">
-                        @if($event->eventImage)
-                            <img src="{{ asset($event->eventImage) }}"
-                                 class="card-img-top"
-                                 alt="{{ $event->eventTitle }}"
-                                 style="height: 200px; object-fit: cover;"
-                                 onerror="this.src='https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80'">
-                        @else
-                            <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80"
-                                 class="card-img-top"
-                                 style="height: 200px; object-fit: cover;"
-                                 alt="{{ $event->eventTitle }}">
-                        @endif
-                        <div class="card-body">
-                            <h5 class="card-title text-dark">{{ \Illuminate\Support\Str::limit($event->eventTitle, 30) }}</h5>
-                            <p class="card-text text-muted small mb-2">
-                                <i class="bi bi-calendar-event me-1"></i>{{ \Carbon\Carbon::parse($event->startDate)->format('M d, Y') }}
-                            </p>
-                            <p class="card-text text-muted small mb-2">
-                                <i class="bi bi-geo-alt me-1"></i>{{ $event->location ?? 'Location TBA' }}
-                            </p>
-                            <p class="card-text text-muted small">
-                                <i class="bi bi-currency-dollar me-1"></i>
-                                @if($event->eventPrice && $event->eventPrice > 0)
-                                    ${{ number_format($event->eventPrice, 2) }}
-                                @else
-                                    Free
-                                @endif
-                            </p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            @empty
-            <div class="col-md-3" data-aos="fade-up" data-aos-delay="80">
-                <a href="{{ route('events.index') }}" class="text-decoration-none">
-                    <div class="card rounded-3 border-0 shadow-sm">
-                        <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80"
-                            class="card-img-top" alt="Concert" style="height: 200px; object-fit: cover;">
-                        <div class="card-body">
-                            <h5 class="card-title text-dark">Concerts</h5>
-                            <p class="card-text text-muted small">Live music, festivals, acoustic nights, and more.</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-3" data-aos="fade-up" data-aos-delay="160">
-                <a href="{{ route('events.index') }}" class="text-decoration-none">
-                    <div class="card rounded-3 border-0 shadow-sm">
-                        <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80"
-                            class="card-img-top" alt="Workshop" style="height: 200px; object-fit: cover;">
-                        <div class="card-body">
-                            <h5 class="card-title text-dark">Workshops</h5>
-                            <p class="card-text text-muted small">Hands-on sessions — tech, art, cooking & more.</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-3" data-aos="fade-up" data-aos-delay="240">
-                <a href="{{ route('events.index') }}" class="text-decoration-none">
-                    <div class="card rounded-3 border-0 shadow-sm">
-                        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80"
-                            class="card-img-top" alt="Tech Events" style="height: 200px; object-fit: cover;">
-                        <div class="card-body">
-                            <h5 class="card-title text-dark">Tech Events</h5>
-                            <p class="card-text text-muted small">Industry events, seminars, and professional gatherings.</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-3" data-aos="fade-up" data-aos-delay="320">
-                <a href="{{ route('events.index') }}" class="text-decoration-none">
-                    <div class="card rounded-3 border-0 shadow-sm">
-                        <img src="https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=800&q=80"
-                            class="card-img-top" alt="Sports" style="height: 200px; object-fit: cover;">
-                        <div class="card-body">
-                            <h5 class="card-title text-dark">Sports</h5>
-                            <p class="card-text text-muted small">Matches, tournaments, and fitness events.</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            @endforelse
-        </div>
+{{-- 4. Upcoming / Popular Events --}}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-extrabold tracking-tight text-[var(--eg-text)]">Upcoming Events</h2>
+        <a href="{{ route('events.index') }}" class="text-sm font-semibold text-[var(--eg-primary)] hover:underline">
+            View all events &rarr;
+        </a>
     </div>
+
+    @if(isset($upcomingEvents) && $upcomingEvents->isNotEmpty())
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach($upcomingEvents as $event)
+                <x-event-card
+                    :title="$event->eventTitle"
+                    :date="\Carbon\Carbon::parse($event->startDate)->format('D, M j')"
+                    :venue="$event->city ?: ($event->address ?: 'Location TBA')"
+                    :time="$event->startTime ? \Carbon\Carbon::parse($event->startTime)->format('g:i A') : 'TBA'"
+                    :price="($event->eventPrice && $event->eventPrice > 0) ? 'From $' . number_format($event->eventPrice, 0) : 'Free'"
+                    :category="$event->category"
+                    :image="$event->eventImage ? asset($event->eventImage) : null"
+                    :href="route('events.show', $event->eventId)"
+                    :eventId="$event->eventId"
+                    :saved="in_array($event->eventId, $savedEventIds ?? [])"
+                    :featured="($event->isPromoted ?? 0) == 1"
+                />
+            @endforeach
+        </div>
+    @else
+        <x-card class="text-center py-14 space-y-3">
+            <p class="text-lg font-bold text-[var(--eg-text)]">No upcoming events yet</p>
+            <p class="text-sm text-[var(--eg-text-secondary)]">Be the first to host an event in your city.</p>
+            <div class="pt-2">
+                <x-button href="{{ route('events.create') }}" variant="primary">Create an Event</x-button>
+            </div>
+        </x-card>
+    @endif
 </section>
 
-<!-- Why Choose EventGo: Feature Cards -->
-<section id="features" class="mb-5">
-    <div class="container mt-5">
-        <h2 class="text-center mb-5" data-aos="fade-up">
-            Why Choose EventGo?
-        </h2>
-
-        <div class="row g-4">
-            <!-- Discover Events -->
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="60">
-                <a href="{{ route('events.index') }}" class="text-decoration-none text-reset">
-                    <div class="feature-card">
-                        <div class="feature-icon" style="background:linear-gradient(135deg,#ff7ab6,#ff5fa1);">
-                            <i class="bi bi-search"></i>
-                        </div>
-                        <h5>Discover Events</h5>
-                        <p class="text-muted small">Find curated events near you, tailored to your interests — concerts, meetups, workshops and more.</p>
-                        <div class="mt-3">
-                            <span class="btn btn-sm btn-outline-primary">Learn more</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Create & Host -->
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="120">
-                <a href="{{ route('events.create') }}" class="text-decoration-none text-reset">
-                    <div class="feature-card">
-                        <div class="feature-icon" style="background: linear-gradient(135deg, #7c6bff, #5a9bff);">
-                            <i class="bi bi-calendar-plus"></i>
-                        </div>
-                        <h5>Create & Host</h5>
-                        <p class="text-muted small">Create events with flexible ticketing, custom descriptions, media galleries and promotion tools.</p>
-                        <div class="mt-3">
-                            <span class="btn btn-sm btn-outline-primary">Learn more</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Connect & Follow -->
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="180">
-                <a href="{{ route('about') }}" class="text-decoration-none text-reset">
-                    <div class="feature-card">
-                        <div class="feature-icon" style="background: linear-gradient(135deg, #5ad7ff, #6b8bff);">
-                            <i class="bi bi-people"></i>
-                        </div>
-                        <h5>Connect & Follow</h5>
-                        <p class="text-muted small">Follow organizers and attendees, receive updates and build a network of like-minded people.</p>
-                        <div class="mt-3">
-                            <span class="btn btn-sm btn-outline-primary">Learn more</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Easy Booking -->
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="240">
-                <a href="{{ route('events.index') }}" class="text-decoration-none text-reset">
-                    <div class="feature-card">
-                        <div class="feature-icon" style="background: linear-gradient(135deg, #8a7bff, #6fd4ff);">
-                            <i class="bi bi-ticket-perforated"></i>
-                        </div>
-                        <h5>Easy Booking</h5>
-                        <p class="text-muted small">Fast, secure checkout with multiple payment methods and digital ticket delivery.</p>
-                        <div class="mt-3">
-                            <span class="btn btn-sm btn-outline-primary">Learn more</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Real-time Messaging -->
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
-                <a href="{{ route('contact') }}" class="text-decoration-none text-reset">
-                    <div class="feature-card">
-                        <div class="feature-icon" style="background: linear-gradient(135deg, #b67cff, #7ad9ff);">
-                            <i class="bi bi-chat-dots"></i>
-                        </div>
-                        <h5>Real-time Messaging</h5>
-                        <p class="text-muted small">Direct messages, group chats for events, push updates and announcements in real-time.</p>
-                        <div class="mt-3">
-                            <span class="btn btn-sm btn-outline-primary">Learn more</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Create Ads -->
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="360">
-                <a href="{{ route('ads.index') }}" class="text-decoration-none text-reset">
-                    <div class="feature-card">
-                        <div class="feature-icon" style="background: linear-gradient(135deg, #ff9980, #ff6b6b);">
-                            <i class="bi bi-megaphone"></i>
-                        </div>
-                        <h5>Create Ads</h5>
-                        <p class="text-muted small">Promote your event with targeted ads, audience controls and ROI tracking tools.</p>
-                        <div class="mt-3">
-                            <span class="btn btn-sm btn-outline-primary">Learn more</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
+{{-- 5. Organizer CTA Band --}}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#584CF4] to-[#4A3DD1] px-6 sm:px-12 py-10 sm:py-12 shadow-[var(--eg-shadow-lg)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-xl">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-[#FFB800] text-[#111827]">
+                0% fee on free events
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                Host your event on EventGo
+            </h2>
+            <p class="text-sm sm:text-base text-white/85">
+                Sell tickets, scan guests at the door with the mobile app, and get paid directly to PayPal.
+            </p>
         </div>
+
+        <a href="{{ route('events.create') }}"
+           class="shrink-0 inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-white text-[#584CF4] font-bold text-sm shadow-md hover:bg-[#F8F9FA] active:scale-[0.98] transition">
+            Start Selling Tickets
+        </a>
     </div>
 </section>
-
-<!-- Detailed Feature Sections -->
-<div class="container mt-5 mb-0">
-
-    <!-- Discover Section -->
-    <section id="discover" class="my-5" data-aos="fade-up">
-        <div class="detail-hero p-4 mb-4">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h3>Discover Events</h3>
-                    <p class="text-muted">Use powerful filters — date, category, distance — and personalized recommendations so you never miss the events you care about.</p>
-                    <ul class="list-unstyled small text-muted">
-                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i> Personalized suggestions</li>
-                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i> Nearby events with maps & directions</li>
-                        <li><i class="bi bi-check-circle-fill text-primary me-2"></i> Save favorites and get alerts</li>
-                    </ul>
-                </div>
-                <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                    <a class="btn btn-primary" href="{{ route('events.index') }}">Explore Events</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-3">
-            @forelse($upcomingEvents->take(3) as $index => $event)
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ 60 * ($index + 1) }}">
-                <div class="card rounded-3 shadow-sm h-100">
-                    @if($event->eventImage)
-                        <img src="{{ asset($event->eventImage) }}" class="card-img-top" alt="{{ $event->eventTitle }}" style="height: 200px; object-fit: cover;" onerror="this.src='https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80'">
-                    @else
-                        <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80" class="card-img-top" alt="{{ $event->eventTitle }}" style="height: 200px; object-fit: cover;">
-                    @endif
-                    <div class="card-body">
-                        <h5 class="card-title">{{ \Illuminate\Support\Str::limit($event->eventTitle, 30) }}</h5>
-                        <p class="text-muted small">{{ $event->location ?? 'Location TBA' }} — {{ \Carbon\Carbon::parse($event->startDate)->format('M d') }} • ${{ $event->eventPrice ?? 'Free' }}</p>
-                        <a class="btn btn-sm btn-outline-primary" href="{{ route('events.show', $event->eventId) }}">Book Now</a>
-                    </div>
-                </div>
-            </div>
-            @empty
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="60">
-                <div class="card rounded-3 shadow-sm">
-                    <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80" class="card-img-top" alt="" style="height: 200px; object-fit: cover;">
-                    <div class="card-body">
-                        <h5 class="card-title">Indie Summer Concert</h5>
-                        <p class="text-muted small">Central Park — July 20 • $35</p>
-                        <a class="btn btn-sm btn-outline-primary" href="{{ route('events.index') }}">Book</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="120">
-                <div class="card rounded-3 shadow-sm">
-                    <img src="https://images.unsplash.com/photo-1487014679447-9f8336841d58?auto=format&fit=crop&w=1200&q=80" class="card-img-top" alt="" style="height: 200px; object-fit: cover;">
-                    <div class="card-body">
-                        <h5 class="card-title">Artisan Market</h5>
-                        <p class="text-muted small">Downtown — Aug 8 • Free</p>
-                        <a class="btn btn-sm btn-outline-primary" href="{{ route('events.index') }}">RSVP</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="180">
-                <div class="card rounded-3 shadow-sm">
-                    <img src="https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?auto=format&fit=crop&w=1200&q=80" class="card-img-top" alt="" style="height: 200px; object-fit: cover;">
-                    <div class="card-body">
-                        <h5 class="card-title">Startup Pitch Night</h5>
-                        <p class="text-muted small">Tech Hub — Sep 12 • $10</p>
-                        <a class="btn btn-sm btn-outline-primary" href="{{ route('events.index') }}">Buy Ticket</a>
-                    </div>
-                </div>
-            </div>
-            @endforelse
-        </div>
-    </section>
-
-    <!-- Create & Host Section -->
-    <section id="create" class="my-5" data-aos="fade-up">
-        <div class="detail-hero p-4 mb-4">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h3>Create & Host Events</h3>
-                    <p class="text-muted">Tools to create event pages, manage ticket types, set capacity, and promote across channels.</p>
-                    <ol class="small text-muted">
-                        <li>Create event page with images, agenda, speaker bios</li>
-                        <li>Set tiered tickets: Early bird, General, VIP</li>
-                        <li>Promotion tools and analytics dashboard</li>
-                    </ol>
-                </div>
-                <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                    <a class="btn btn-outline-primary" href="{{ route('events.create') }}">Create Event</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Connect & Follow Section -->
-    <section id="connect" class="my-5" data-aos="fade-up">
-        <div class="detail-hero p-4 mb-4">
-            <h3>Connect & Follow</h3>
-            <p class="text-muted">Follow people and organizers, join groups, and keep track of your favorite hosts.</p>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="60">
-                <div class="card p-3 h-100">
-                    <h6>Follow Organizers</h6>
-                    <p class="small text-muted">Get notified when organizers publish new events.</p>
-                </div>
-            </div>
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="120">
-                <div class="card p-3 h-100">
-                    <h6>Profiles & Social</h6>
-                    <p class="small text-muted">User profiles with event history and badges for engagement.</p>
-                </div>
-            </div>
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="180">
-                <div class="card p-3 h-100">
-                    <h6>Network</h6>
-                    <p class="small text-muted">See who else is attending and message other attendees.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Booking Section -->
-    <section id="booking" class="my-5" data-aos="fade-up">
-        <div class="detail-hero p-4 mb-4">
-            <h3>Easy Booking & Tickets</h3>
-            <p class="text-muted">Quick checkout, multiple payment methods, and digital tickets with QR codes.</p>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-md-6" data-aos="fade-up" data-aos-delay="80">
-                <div class="card p-3 h-100">
-                    <h6>Ticketing Types</h6>
-                    <p class="small text-muted">General, VIP, Group passes, promo codes and refund options.</p>
-                </div>
-            </div>
-            <div class="col-md-6" data-aos="fade-up" data-aos-delay="140">
-                <div class="card p-3 h-100">
-                    <h6>Secure Checkout</h6>
-                    <p class="small text-muted">A secure checkout flow with Square integration for seamless payments.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Messaging Section -->
-    {{-- <section id="messaging" class="my-5" data-aos="fade-up">
-        <div class="detail-hero p-4 mb-4">
-            <h3>Real-time Messaging</h3>
-            <p class="text-muted">Group chat for each event, private messages, and push notifications.</p>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="60">
-                <div class="card p-3 h-100">
-                    <h6>Event Chat</h6>
-                    <p class="small text-muted">Join conversations with other attendees before and during the event.</p>
-                </div>
-            </div>
-
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="120">
-                <div class="card p-3 h-100">
-                    <h6>DMs & Notifications</h6>
-                    <p class="small text-muted">Direct messages with search and push alerts.</p>
-                </div>
-            </div>
-
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="180">
-                <div class="card p-3 h-100">
-                    <h6>Moderation</h6>
-                    <p class="small text-muted">Moderation tools for organizers and community controls.</p>
-                </div>
-            </div>
-        </div>
-    </section> --}}
-
-    <!-- Ads Section -->
-    <section id="ads" class="mt-5 mb-5" data-aos="fade-up">
-        <div class="detail-hero p-4 mb-4">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h3>Create Ads</h3>
-                    <p class="text-muted">Promote events with targeted campaigns, budgets, and audience filters.</p>
-                </div>
-                <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                    <a class="btn btn-primary" href="{{ route('ads.index') }}">Create Ad</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-3">
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="60">
-                <div class="card p-3 h-100">
-                    <h6>Ad Builder</h6>
-                    <p class="small text-muted">Create visuals, copy, and audience targeting in a few steps.</p>
-                </div>
-            </div>
-
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="120">
-                <div class="card p-3 h-100">
-                    <h6>Analytics</h6>
-                    <p class="small text-muted">Track impressions, clicks, and ticket conversion from ad campaigns.</p>
-                </div>
-            </div>
-
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="180">
-                <div class="card p-3 h-100">
-                    <h6>Sponsored Listings</h6>
-                    <p class="small text-muted">Promote event spots in the discovery feeds and search results.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-</div>
-
-<style>
-/* Remove extra spacing at bottom */
-.container.mt-5.mb-0 {
-    padding-bottom: 0 !important;
-    margin-bottom: 0 !important;
-}
-
-#ads {
-    margin-bottom: 0 !important;
-    padding-bottom: 2rem !important;
-}
-</style>
-
 @endsection

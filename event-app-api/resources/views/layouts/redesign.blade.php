@@ -44,6 +44,35 @@
     </main>
 
     <x-footer />
+    <script>
+        window.egToggleSave = async function (eventId, btn) {
+            try {
+                var token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                var res = await fetch('/events/' + eventId + '/save', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+                    credentials: 'same-origin'
+                });
+                if (res.status === 401) {
+                    window.location.href = '{{ route('login') }}';
+                    return;
+                }
+                if (!res.ok) return;
+                var data = await res.json();
+                var svg = btn.querySelector('svg');
+                btn.setAttribute('aria-pressed', data.saved ? 'true' : 'false');
+                if (data.saved) {
+                    btn.classList.add('text-[#DC2626]');
+                    btn.classList.remove('text-[#111827]');
+                    if (svg) svg.setAttribute('fill', 'currentColor');
+                } else {
+                    btn.classList.remove('text-[#DC2626]');
+                    btn.classList.add('text-[#111827]');
+                    if (svg) svg.setAttribute('fill', 'none');
+                }
+            } catch (e) {}
+        };
+    </script>
     @stack('scripts')
 </body>
 </html>

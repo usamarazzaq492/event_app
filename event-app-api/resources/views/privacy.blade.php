@@ -1,103 +1,75 @@
-@extends('layouts.app')
+@extends('layouts.redesign')
 
-@section('title', 'Privacy Policy - EventGo')
+@section('title', 'Privacy Policy — EventGo')
+@section('meta_description', 'Learn how EventGo collects, uses, protects, and lets you control your personal data under GDPR and CCPA standards.')
 
 @section('content')
-<!-- Privacy Policy Section -->
-<section class="section privacy" id="privacy">
-    <div class="container-xxl flex-grow-1 container-p-y mt-5">
-        <div class="container mb-5">
-            <h3>Privacy Policy</h3>
-            <p class="text-muted">
-                Last updated on: September 22nd, 2024
-            </p>
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="space-y-2 border-b border-[var(--eg-border)] pb-6 mb-10">
+        <x-badge variant="neutral">Legal</x-badge>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--eg-text)]">Privacy Policy</h1>
+        <p class="text-xs text-[var(--eg-text-secondary)]">Effective Date: {{ date('F j, Y') }}</p>
+    </div>
 
-            <h5>Introduction</h5>
-            <p>
-                This Privacy Policy explains how <b>EventGo</b> ("the Platform", "we", "our") collects,
-                uses, and protects your personal information when you use our services for event booking and
-                organization.
-            </p>
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+        {{-- Sticky Table of Contents --}}
+        <aside class="hidden lg:block lg:sticky lg:top-24">
+            <x-card padding="p-5" class="space-y-2.5 text-xs font-semibold text-[var(--eg-text-secondary)]">
+                <p class="uppercase tracking-wider text-[11px] text-[var(--eg-text-muted)] mb-2">Contents</p>
+                <a href="#priv-1" class="block hover:text-[var(--eg-primary)]">1. Data We Collect</a>
+                <a href="#priv-2" class="block hover:text-[var(--eg-primary)]">2. How We Use Data</a>
+                <a href="#priv-3" class="block hover:text-[var(--eg-primary)]">3. Sharing &amp; Processors</a>
+                <a href="#priv-4" class="block hover:text-[var(--eg-primary)]">4. Cookies &amp; Storage</a>
+                <a href="#priv-5" class="block hover:text-[var(--eg-primary)]">5. Security &amp; Retention</a>
+                <a href="#priv-6" class="block hover:text-[var(--eg-primary)]">6. Your Rights (GDPR / CCPA)</a>
+                <a href="#priv-7" class="block hover:text-[var(--eg-primary)]">7. Children's Privacy</a>
+                <a href="#priv-8" class="block hover:text-[var(--eg-primary)]">8. Contact</a>
+            </x-card>
+        </aside>
 
-            <h5>Information We Collect</h5>
-            <p>We may collect the following types of information:</p>
-            <ul>
-                <li><b>Personal Information</b> – such as your name, email address, phone number, and
-                    billing details when you register or book an event.</li>
-                <li><b>Organizer Information</b> – event details, organization name, logos, and payment
-                    details when creating or managing an event.</li>
-                <li><b>Technical Data</b> – including IP address, browser type, device information, and
-                    cookies for security and analytics purposes.</li>
-            </ul>
+        <div class="lg:col-span-3">
+            <x-card class="space-y-7 text-sm leading-relaxed text-[var(--eg-text-secondary)]">
+                <section id="priv-1" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">1. Information We Collect</h2>
+                    <p>We collect information you provide directly (name, email address, phone number, profile photo, bio, and event listings), transaction metadata when you book tickets, and technical data (IP address, device type, and approximate location when you search for nearby events).</p>
+                </section>
 
-            <h5>How We Use Your Information</h5>
-            <p>Your information is used for the following purposes:</p>
-            <ul>
-                <li>To process event registrations and bookings.</li>
-                <li>To handle payments and issue confirmations.</li>
-                <li>To communicate updates, reminders, or changes related to your events.</li>
-                <li>To improve platform functionality, security, and user experience.</li>
-                <li>For legal and compliance purposes where required.</li>
-            </ul>
+                <section id="priv-2" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">2. How We Use Your Information</h2>
+                    <p>We use your data to create and secure your account, deliver QR and PDF tickets, process payments and organizer payouts via PayPal, send transactional emails (order confirmations, OTP codes, password resets), prevent fraud, and improve event recommendations.</p>
+                </section>
 
-            <h5>Sharing of Information</h5>
-            <p>
-                We do not sell your personal data. However, we may share information with:
-            </p>
-            <ul>
-                <li>Event organizers for managing your booking.</li>
-                <li>Payment processors for secure transactions.</li>
-                <li>Service providers (e.g., email, hosting, analytics) under strict confidentiality
-                    agreements.</li>
-                <li>Legal authorities when required by law.</li>
-            </ul>
+                <section id="priv-3" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">3. Sharing &amp; Third-Party Processors</h2>
+                    <p>We do <strong>not</strong> sell your personal information. When you book a ticket, your name and booking details are shared with that event's Organizer solely for check-in and event communications. Payment processing is handled securely by PayPal under their privacy and PCI-DSS standards.</p>
+                </section>
 
-            <h5>Cookies & Tracking</h5>
-            <p>
-                The Platform uses cookies and similar technologies to personalize your experience, analyze
-                traffic, and provide security. You may disable cookies in your browser, but some features
-                may not function properly.
-            </p>
+                <section id="priv-4" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">4. Cookies &amp; Local Storage</h2>
+                    <p>We use essential HTTP-only, secure cookies to keep you signed in and protect forms against CSRF attacks, plus local storage for display preferences such as light/dark mode.</p>
+                </section>
 
-            <h5>Data Retention</h5>
-            <p>
-                We retain your information only as long as necessary for the purposes described in this
-                Privacy Policy, or as required by law.
-            </p>
+                <section id="priv-5" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">5. Security &amp; Data Retention</h2>
+                    <p>All traffic is encrypted in transit via HTTPS/TLS, passwords are hashed with bcrypt, and API tokens have strict expiration limits. We retain account data while your account is active and delete or anonymize it upon request, except where retention is required by financial or tax law.</p>
+                </section>
 
-            <h5>Your Rights</h5>
-            <p>Depending on your location, you may have the right to:</p>
-            <ul>
-                <li>Access the data we hold about you.</li>
-                <li>Request corrections to your information.</li>
-                <li>Request deletion of your personal data.</li>
-                <li>Withdraw consent for marketing communications.</li>
-            </ul>
+                <section id="priv-6" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">6. Your Privacy Rights (GDPR &amp; CCPA)</h2>
+                    <p>Depending on your location, you have the right to access, correct, export, or permanently delete your personal data. You can exercise these rights anytime in your Profile settings or via our <a href="{{ route('account-deletion') }}" class="text-[var(--eg-primary)] font-semibold hover:underline">Account Deletion page</a>.</p>
+                </section>
 
-            <h5>Security</h5>
-            <p>
-                We implement industry-standard security measures to protect your data. However, no method of
-                transmission over the internet is 100% secure, and we cannot guarantee absolute security.
-            </p>
+                <section id="priv-7" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">7. Children's Privacy</h2>
+                    <p>EventGo is not directed to children under 13, and we do not knowingly collect personal data from children under 13. If you believe a child has provided us data, please contact us for immediate removal.</p>
+                </section>
 
-            <h5>Third-Party Links</h5>
-            <p>
-                Our platform may contain links to third-party websites. We are not responsible for the
-                privacy practices of these external sites.
-            </p>
-
-            <h5>Changes to this Policy</h5>
-            <p>
-                We may update this Privacy Policy from time to time. Changes will be posted on this page
-                with the updated date.
-            </p>
-
-            <h5>Contact Us</h5>
-            <p>
-                If you have any questions about this Privacy Policy, please contact us at
-                <a href="mailto:support@eventgo.com">support@eventgo.com</a>.
-            </p>
+                <section id="priv-8" class="space-y-2">
+                    <h2 class="text-lg font-bold text-[var(--eg-text)]">8. Contact Us</h2>
+                    <p>For privacy requests or questions, please reach our team through the <a href="{{ route('contact') }}" class="text-[var(--eg-primary)] font-semibold hover:underline">Contact page</a>.</p>
+                </section>
+            </x-card>
         </div>
     </div>
-</section>
+</div>
 @endsection

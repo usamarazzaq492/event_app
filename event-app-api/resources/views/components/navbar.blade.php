@@ -6,7 +6,7 @@
             <img src="{{ asset('brand/logo-lockup-dark.svg') }}" alt="EventGo" class="h-8 w-auto hidden [html[data-theme=dark]_&]:block">
         </a>
 
-        {{-- Primary Navigation --}}
+        {{-- Primary Navigation (Desktop) --}}
         <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--eg-text-secondary)]">
             <a href="{{ route('events.index') }}" class="hover:text-[var(--eg-primary)] transition-colors">Browse Events</a>
             <a href="{{ route('events.create') }}" class="hover:text-[var(--eg-primary)] transition-colors">Create Event</a>
@@ -15,7 +15,7 @@
         </nav>
 
         {{-- Right Actions --}}
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
             <button
                 type="button"
                 onclick="window.egToggleTheme && window.egToggleTheme()"
@@ -28,11 +28,42 @@
                 </svg>
             </button>
 
+            <div class="hidden sm:flex items-center gap-2">
+                @auth
+                    <x-button href="{{ route('profile') }}" variant="secondary" size="sm">My Account</x-button>
+                @else
+                    <x-button href="{{ route('login') }}" variant="ghost" size="sm">Sign In</x-button>
+                    <x-button href="{{ route('register') }}" variant="primary" size="sm">Sign Up</x-button>
+                @endauth
+            </div>
+
+            {{-- Mobile Hamburger Button --}}
+            <button
+                type="button"
+                aria-label="Open menu"
+                aria-expanded="false"
+                onclick="var m=document.getElementById('eg-mobile-menu');m.classList.toggle('hidden');this.setAttribute('aria-expanded',!m.classList.contains('hidden'))"
+                class="md:hidden p-2 rounded-[var(--eg-radius-sm)] text-[var(--eg-text)] hover:bg-[var(--eg-bg)] transition cursor-pointer"
+            >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    {{-- Mobile Dropdown Menu --}}
+    <div id="eg-mobile-menu" class="hidden md:hidden border-t border-[var(--eg-border)] bg-[var(--eg-surface)] px-4 pt-3 pb-5 space-y-2 shadow-[var(--eg-shadow-md)]">
+        <a href="{{ route('events.index') }}" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[var(--eg-text)] hover:bg-[var(--eg-bg)]">Browse Events</a>
+        <a href="{{ route('events.create') }}" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[var(--eg-text)] hover:bg-[var(--eg-bg)]">Create Event</a>
+        <a href="{{ route('ads.index') }}" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[var(--eg-text)] hover:bg-[var(--eg-bg)]">Promotions</a>
+        <a href="{{ route('faq') }}" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[var(--eg-text)] hover:bg-[var(--eg-bg)]">Help &amp; FAQ</a>
+        <div class="pt-3 mt-2 border-t border-[var(--eg-border)] flex flex-col gap-2">
             @auth
-                <x-button href="{{ route('profile') }}" variant="secondary" size="sm">My Account</x-button>
+                <x-button href="{{ route('profile') }}" variant="primary" class="w-full">My Account</x-button>
             @else
-                <x-button href="{{ route('login') }}" variant="ghost" size="sm">Sign In</x-button>
-                <x-button href="{{ route('register') }}" variant="primary" size="sm">Sign Up</x-button>
+                <x-button href="{{ route('login') }}" variant="secondary" class="w-full">Sign In</x-button>
+                <x-button href="{{ route('register') }}" variant="primary" class="w-full">Sign Up</x-button>
             @endauth
         </div>
     </div>

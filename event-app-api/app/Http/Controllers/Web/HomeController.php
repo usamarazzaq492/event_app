@@ -18,18 +18,31 @@ class HomeController extends Controller
             ->where('isPromoted', 1)
             ->where('promotionEndDate', '>', now())
             ->orderBy('promotionEndDate', 'asc') // Soonest to expire first
-            ->limit(4)
+            ->limit(3)
             ->get();
 
-        // Get 4 upcoming events for home page (prioritize promoted, then by date)
+        // Get 6 upcoming events for home page (prioritize promoted, then by date)
         $upcomingEvents = \App\Models\Event::query()
             ->where('startDate', '>=', now())
             ->orderByRaw('CASE WHEN isPromoted = 1 AND promotionEndDate > NOW() THEN 0 ELSE 1 END')
             ->orderBy('startDate', 'asc')
-            ->limit(4)
+            ->limit(6)
             ->get();
 
-        return view('index', compact('upcomingEvents', 'promotedEvents'));
+        // Saved event IDs for authenticated user
+        $savedEventIds = [];
+        if (\Illuminate\Support\Facades\Auth::check()) {
+            try {
+                $savedEventIds = \Illuminate\Support\Facades\DB::table('saved_events')
+                    ->where('userId', \Illuminate\Support\Facades\Auth::user()->userId)
+                    ->pluck('eventId')
+                    ->toArray();
+            } catch (\Throwable $e) {
+                $savedEventIds = [];
+            }
+        }
+
+        return view('index', compact('upcomingEvents', 'promotedEvents', 'savedEventIds'));
     }
 
     /**
